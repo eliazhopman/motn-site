@@ -33,7 +33,12 @@ python3 -m http.server --directory imposter 8000
 
 ## Adding words
 
-Each entry in `words.json` is `{ "sv": [word, similar, niche], "en": [word, similar, niche] }`. The similar word should be close enough that clues overlap (Coffee/Tea), not a synonym. The niche link is a sideways connection that only makes sense if you know the word (Coffee → Java).
+Each entry in `words.json` is `{ "sv": [word, similar, niche], "en": [word, similar, niche] }`. The similar word should be close enough that clues overlap (Coffee/Tea), not a synonym. The niche clue is something the imposter could say out loud as their own clue and survive the round:
+
+- One step from the word, and it takes ball knowledge to see the link: PewDiePie → **T** (the T-Series battle), Spider-Man → **Love letter**, Batman → **Clown**.
+- Don't spell the reference out: **T**, not "T-Series".
+- Short and natural, so a player who knows the word might say it too. An oddly specific phrase ("Astronaut ice cream") gives away that it came from the app.
+- No chains (Spider-Man → Hulk → Thor → …).
 
 ## Moving to Xcode later
 
