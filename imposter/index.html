@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ordbluff</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Ett ordspel om att bluffa för 3–15 spelare på en telefon.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ordbluff">
+<meta name="theme-color" content="#0e3d36">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a party game passed hand to hand around a table
+   IDEA a deck of secret cards dealt round a felt card table, a bottle picks who starts
+   PICTURE the table from above with numbered seats: whose turn, who starts, who was the imposter
+   COLOUR felt teal ground, warm white ink, card yellow, imposter red, bright seat tokens
+   TYPE Lilita One display + Nunito text
+   LAYOUT one centred phone column; table on top, controls under it, the action button pinned to the bottom */
+:root{color-scheme:dark;--bg:#0e3d36;--bg2:#09302a;--felt:#156055;--rim:#0a2924;--ink:#f6f2e7;--mute:#b4cbc3;--line:rgba(246,242,231,.18);--panel:rgba(255,255,255,.06);--card:#ffd447;--card2:#ffc21f;--card-ink:#1d1a10;--paper:#fffaf0;--imp:#ff4f4f;--imp-dark:#b52626;--display:"Lilita One",Nunito,system-ui,-apple-system,"Segoe UI",sans-serif}
+html,body{height:100%}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#17594d 0%,var(--bg) 55%,var(--bg2) 100%) fixed,var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.card:focus-visible,summary:focus-visible{outline:3px solid var(--card);outline-offset:3px}
+#app{min-height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding-top:max(10px,env(safe-area-inset-top,0px));padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.screen{flex:1;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.brand{font:400 30px/1 var(--display);color:var(--card);letter-spacing:.01em}
+.meta{color:var(--mute);font-weight:800}
+.lang{display:flex;gap:4px;background:rgba(0,0,0,.22);border-radius:999px;padding:4px}
+.lang button{border:0;background:transparent;border-radius:999px;min-width:44px;min-height:36px;font-weight:800;color:var(--mute)}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.x{border:1px solid var(--line);background:transparent;border-radius:999px;min-height:40px;padding:0 16px;font-weight:800}
+.x.armed{background:var(--imp);border-color:var(--imp);color:#fff}
+h1{font:400 clamp(34px,9.5vw,46px)/1.05 var(--display);letter-spacing:-.01em;margin:0}
+.fig{width:100%;max-width:min(340px,36svh);margin:0 auto;aspect-ratio:1}
+.fig.sm{max-width:min(150px,20svh)}
+.fig svg{display:block;width:100%;height:100%;overflow:visible}
+.seatnum{font-family:var(--display)}
+.bottle{transform-box:view-box;transform-origin:160px 160px;transition:transform 2s cubic-bezier(.15,.85,.2,1)}
+.stepper{display:flex;align-items:center;justify-content:center;gap:28px}
+.stepper button{width:56px;height:56px;border-radius:50%;border:0;background:var(--card);color:var(--card-ink);font:400 34px/1 var(--display);box-shadow:0 4px 0 #b8901a}
+.stepper button:active{transform:translateY(2px);box-shadow:0 2px 0 #b8901a}
+.stepper button:disabled{opacity:.35}
+.count{text-align:center;min-width:96px}
+.count b{display:block;font:400 54px/1 var(--display)}
+.count span{color:var(--mute);font-weight:800}
+.note{margin:0;color:var(--mute);text-align:center;font-size:15px}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px 16px}
+.group h2{font:800 16px/1.3 Nunito,system-ui,sans-serif;margin:0 0 10px}
+.group .note{text-align:left;margin-top:8px;font-size:14px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:rgba(0,0,0,.22);border-radius:14px;padding:4px}
+.seg button{min-height:44px;border:0;border-radius:10px;background:transparent;font-weight:800;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.modes{display:grid;gap:8px}
+.mode{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:transparent}
+.mode[aria-pressed=true]{border-color:var(--card);background:rgba(255,212,71,.1)}
+.mode i{width:22px;height:22px;border-radius:50%;border:2px solid var(--mute);margin-top:1px}
+.mode[aria-pressed=true] i{border:7px solid var(--card)}
+.mode b{display:block;font-weight:800}
+.mode span{display:block;color:var(--mute);font-size:14px;line-height:1.4}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:42px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:800}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.all{border-style:dashed}
+.howto summary{font-weight:800;cursor:pointer;min-height:28px}
+.howto ol{margin:10px 0 0;padding-left:22px;color:var(--mute)}
+.howto li+li{margin-top:6px}
+.dock{position:sticky;bottom:0;margin-top:auto;padding:14px 0 max(16px,env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg2) 65%,rgba(9,48,42,0));z-index:2}
+.btn{display:block;width:100%;min-height:60px;border:0;border-radius:18px;background:var(--card);color:var(--card-ink);font:400 23px/1.1 var(--display);letter-spacing:.01em;box-shadow:0 4px 0 #b8901a;padding:8px 16px}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b8901a}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.red{background:var(--imp);color:#fff;box-shadow:0 4px 0 var(--imp-dark)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;font:800 17px/1.2 Nunito,system-ui,sans-serif;min-height:52px;margin-top:10px}
+.pass{margin:0;text-align:center;font:400 clamp(20px,6vw,26px)/1.15 var(--display)}
+.stage{flex:1;display:grid;place-items:center;perspective:1200px;padding-block:6px}
+.card{position:relative;width:min(76vw,260px);width:clamp(180px,min(76vw,calc((100svh - 360px) * .75)),300px);aspect-ratio:3/4;transform-style:preserve-3d;transition:transform .28s ease;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;border-radius:26px}
+.card.on{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:26px;border:6px solid var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.back{background:repeating-linear-gradient(45deg,var(--card) 0 14px,var(--card2) 14px 28px);color:var(--card-ink)}
+.back small{font-weight:800;font-size:17px}
+.back .num{font:400 clamp(72px,22vw,112px)/.95 var(--display)}
+.back .hold{margin-top:10px;background:var(--card-ink);color:var(--card);border-radius:999px;padding:8px 16px;font-weight:800;font-size:15px}
+.front{transform:rotateY(180deg);background:var(--paper);color:var(--card-ink)}
+.front.imp{background:var(--imp);color:#fff}
+.front .cat{font-weight:800;font-size:15px;opacity:.75}
+.front .lbl{font-weight:800;font-size:15px;opacity:.75;margin-top:6px}
+.front .word{font:400 clamp(34px,10.5vw,48px)/1.05 var(--display);overflow-wrap:anywhere;hyphens:auto}
+.front .tag{font:400 clamp(30px,9vw,40px)/1 var(--display)}
+.front .none{font-weight:800;font-size:18px}
+.big{font:400 clamp(36px,10vw,52px)/1.02 var(--display);margin:0;text-align:center;letter-spacing:-.01em}
+.big.imp{color:var(--imp)}
+.lead{margin:0;text-align:center;color:var(--mute);font-size:17px}
+.kicker{margin:0;text-align:center;font-weight:800;color:var(--mute);font-size:17px}
+.timer{display:grid;gap:8px;justify-items:center}
+.tbtn{border:2px solid var(--line);background:rgba(0,0,0,.2);border-radius:20px;min-width:200px;padding:8px 22px}
+.tbtn b{display:block;font:400 40px/1 var(--display);font-variant-numeric:tabular-nums}
+.tbtn small{font-weight:800;color:var(--mute);font-size:15px}
+.timer.done .tbtn{border-color:var(--imp);background:var(--imp)}
+.timer.done .tbtn small{color:#fff}
+.tbar{width:200px;height:6px;border-radius:3px;background:rgba(0,0,0,.25);overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--card);border-radius:3px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fact{display:flex;flex-direction:column;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.fact span{color:var(--mute);font-weight:800;font-size:14px}
+.fact b{font:400 clamp(19px,5.6vw,26px)/1.1 var(--display);overflow-wrap:anywhere;hyphens:auto}
+.fact.imp b{color:var(--imp)}
+.loading{color:var(--mute);margin:0}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.big.imp{animation:pop .35s ease-out}
+@media (prefers-reduced-motion:reduce){.card,.bottle{transition:none}.big.imp{animation:none}}
+</style>
+</head>
+<body>
+<main id="app"><p class="loading">Ordbluff …</p></main>
+<script src="game.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
