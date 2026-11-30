@@ -4,10 +4,10 @@ A pass-and-play word bluffing game for 3–15 players on one phone. There are no
 
 Every player sees the same secret word except the imposter, who is told they're the imposter and gets a clue:
 
-| Mode | Clue for the word "Dragon" |
+| Mode | Clue for the word "Batman" |
 | --- | --- |
-| Similar word | Dinosaur |
-| Niche | Kai (Ninjago has dragons) |
+| Similar word | Superman |
+| Niche | Clown (his arch-enemy is the Joker) |
 
 ## Files
 

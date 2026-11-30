@@ -9,7 +9,7 @@ const RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduc
 const T = {
   sv: {
     players: 'Spelare', player: 'Spelare', categories: 'Kategorier', imposters: 'Imposters',
-    hint: 'Impostern får', similar: 'Liknande ord', niche: 'Nischad', exSimilar: ['Drake', 'Dinosaurie'], exNiche: ['Drake', 'Kai'],
+    hint: 'Impostern får', similar: 'Liknande ord', niche: 'Nischad', exSimilar: ['Batman', 'Superman'], exNiche: ['Batman', 'Clown'],
     time: 'Tidsgräns', min: '{n} min', start: 'Starta spelet',
     allCats: 'Alla kategorier', pickOne: 'Välj minst en', loading: 'Laddar …', loadFail: 'Kunde inte ladda orden',
     pickCats: 'Välj kategorier', all: 'Alla', none: 'Inga', done: 'Klar',
@@ -22,7 +22,7 @@ const T = {
   },
   en: {
     players: 'Players', player: 'Player', categories: 'Categories', imposters: 'Imposters',
-    hint: 'Imposter gets', similar: 'Similar word', niche: 'Niche', exSimilar: ['Dragon', 'Dinosaur'], exNiche: ['Dragon', 'Kai'],
+    hint: 'Imposter gets', similar: 'Similar word', niche: 'Niche', exSimilar: ['Batman', 'Superman'], exNiche: ['Batman', 'Clown'],
     time: 'Time limit', min: '{n} min', start: 'Start game',
     allCats: 'All categories', pickOne: 'Pick at least one', loading: 'Loading …', loadFail: 'Couldn’t load the words',
     pickCats: 'Pick categories', all: 'All', none: 'None', done: 'Done',
