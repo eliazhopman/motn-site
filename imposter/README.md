@@ -2,23 +2,21 @@
 
 A pass-and-play word bluffing game for 3–15 players on one phone. There are no names: pick how many you are, sit in a circle and pass the phone round (Player 1, 2, 3 …).
 
-Every player sees the same secret word except the imposter, who gets one of four things (set before dealing):
+Every player sees the same secret word except the imposter, who is told they're the imposter and gets a clue:
 
-| Mode | Imposter sees |
+| Mode | Clue for the word "Dragon" |
 | --- | --- |
-| Similar word (default) | "You're the imposter" plus a close word, e.g. Tea when the word is Coffee |
-| Vague hint | "You're the imposter" plus a broad hint, e.g. Morning |
-| Nothing | Only "You're the imposter" (classic) |
-| Secret mode | The close word, shown like a normal card, so they don't know they're the imposter |
+| Similar word | Dinosaur |
+| Niche | Kai (Ninjago has dragons) |
 
 ## Files
 
 | File | What it is |
 | --- | --- |
 | `index.html` | Layout and styles |
-| `app.js` | The four screens: setup → reveal → discuss → result |
+| `app.js` | The screens (setup → reveal → discuss → result), bottom sheets and spring animations |
 | `game.js` | Game rules, no UI code (picking imposters, words and who starts) |
-| `words.json` | 10 categories × 20 words in Swedish and English |
+| `words.json` | 12 categories × 20 words in Swedish and English |
 
 Run it from any static web server (it loads `words.json` with `fetch`, so opening the file directly won't work):
 
@@ -35,7 +33,7 @@ python3 -m http.server --directory imposter 8000
 
 ## Adding words
 
-Each entry in `words.json` is `{ "sv": [word, similar, hint], "en": [word, similar, hint] }`. The similar word should be close enough that clues overlap (Coffee/Tea), not a synonym. The hint should be broad (Morning).
+Each entry in `words.json` is `{ "sv": [word, similar, niche], "en": [word, similar, niche] }`. The similar word should be close enough that clues overlap (Coffee/Tea), not a synonym. The niche link is a sideways connection that only makes sense if you know the word (Coffee → Java).
 
 ## Moving to Xcode later
 
@@ -44,5 +42,6 @@ The split above maps directly onto a SwiftUI app:
 - `words.json` → add to the app bundle as is and decode with `Codable`.
 - `game.js` → `GameEngine.swift`: the same pure functions (`pickImposters`, `pickWord`, `pickStarter`, `newRound`, `cardFor`). Use `SystemRandomNumberGenerator`.
 - `app.js` screens → `SetupView`, `RevealView`, `DiscussView`, `ResultView`, switched by an enum in an `@Observable` game model.
-- Hold to reveal → a `DragGesture(minimumDistance: 0)` (or `onLongPressGesture` with `pressing:`) that flips the card while pressed.
+- Hold to reveal → a `DragGesture(minimumDistance: 0)` that flips the card with `.spring(response: 0.32, dampingFraction: 1)` while pressed.
+- Bottom sheets → native `.sheet` with `.presentationDetents`.
 - Saved settings and history → `@AppStorage` or a small JSON file.

@@ -4,12 +4,10 @@
 (function (root) {
   'use strict';
 
-  // What the imposter sees on their card.
-  //   similar: knows they're the imposter, gets a close word (Tea for Coffee)
-  //   hint:    knows they're the imposter, gets a vague hint (Morning)
-  //   none:    knows they're the imposter, gets nothing (classic)
-  //   secret:  gets the close word as if it were the real one and doesn't know
-  const MODES = ['similar', 'hint', 'none', 'secret'];
+  // What the imposter gets besides "you're the imposter":
+  //   similar: a close word (Dragon -> Dinosaur)
+  //   niche:   a sideways link (Dragon -> Kai, from Ninjago)
+  const MODES = ['similar', 'niche'];
 
   const MIN_PLAYERS = 3;
   const MAX_PLAYERS = 15;
@@ -102,7 +100,7 @@
     if (!pool.length) throw new Error('no-categories');
     const pickedWord = pickWord(pool, used, rand);
     const item = pickedWord.item;
-    const [word, similar, hint] = item.entry[lang] || item.entry.en;
+    const [word, similar, niche] = item.entry[lang] || item.entry.en;
     const imposters = pickImposters(players, count, history, rand);
     const starter = pickStarter(players, imposters, rand);
     const number = history.round + 1;
@@ -113,7 +111,7 @@
         number, players, mode, lang,
         categoryId: item.cat.id,
         category: item.cat.name[lang] || item.cat.name.en,
-        word, similar, hint, imposters, starter
+        word, similar, niche, imposters, starter
       },
       history: { round: number, last },
       used: pickedWord.used
@@ -124,12 +122,7 @@
   function cardFor(round, seat) {
     const base = { category: round.category };
     if (!round.imposters.includes(seat)) return Object.assign(base, { kind: 'word', word: round.word });
-    switch (round.mode) {
-      case 'secret': return Object.assign(base, { kind: 'word', word: round.similar });
-      case 'similar': return Object.assign(base, { kind: 'imposter', hint: round.similar });
-      case 'hint': return Object.assign(base, { kind: 'imposter', hint: round.hint });
-      default: return Object.assign(base, { kind: 'imposter', hint: null });
-    }
+    return Object.assign(base, { kind: 'imposter', hint: round.mode === 'niche' ? round.niche : round.similar });
   }
 
   const api = {
