@@ -2,12 +2,12 @@
 
 A pass-and-play word bluffing game for 3–15 players on one phone. There are no names: pick how many you are, sit in a circle and pass the phone round (Player 1, 2, 3 …).
 
-Every player sees the same secret word except the imposter, who is told they're the imposter and gets a clue:
+Every player sees the same secret word except the imposter, who is told they're the imposter and gets a clue. The clue is only there to help the imposter survive the round, not to work out the word (the others' clues do that):
 
 | Mode | Clue for the word "Batman" |
 | --- | --- |
 | Similar word | Superman |
-| Niche | Clown (his arch-enemy is the Joker) |
+| Niche | Clown, Butler or Parents (a random one each round) |
 
 ## Files
 
@@ -33,11 +33,11 @@ python3 -m http.server --directory imposter 8000
 
 ## Adding words
 
-Each entry in `words.json` is `{ "sv": [word, similar, niche], "en": [word, similar, niche] }`. The similar word should be close enough that clues overlap (Coffee/Tea), not a synonym. The niche clue is something the imposter could say out loud as their own clue and survive the round:
+Each entry in `words.json` is `{ "sv": [word, similar, [niche, niche, niche]], "en": [...] }`. The game picks one niche clue at random each round, so the same word doesn't always give the same clue. The similar word can also be a list. The similar word should be close enough that clues overlap (Coffee/Tea), not a synonym. The niche clue is something the imposter could say out loud as their own clue and survive the round:
 
 - One step from the word, and it takes ball knowledge to see the link: PewDiePie → **T** (the T-Series battle), Spider-Man → **Love letter**, Batman → **Clown**.
 - Don't spell the reference out: **T**, not "T-Series".
-- Short and natural, so a player who knows the word might say it too. An oddly specific phrase ("Astronaut ice cream") gives away that it came from the app.
+- Short and natural, so a player who knows the word might say it too. It is always shown on one line. An oddly specific phrase ("Astronaut ice cream") gives away that it came from the app.
 - No chains (Spider-Man → Hulk → Thor → …).
 
 ## Moving to Xcode later

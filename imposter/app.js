@@ -165,8 +165,8 @@ function setupScreen() {
 function revealScreen() {
   const r = S.round, seat = S.seat, c = E.cardFor(r, seat);
   const front = c.kind === 'imposter'
-    ? `<div class="face front imp"><div class="lbl">${t('player')} ${seat}</div><div class="tag">${t('youImp')}</div><div class="box"><div class="lbl">${t('clue')}</div><div class="word">${esc(c.hint)}</div></div><div class="cat">${esc(c.category)}</div></div>`
-    : `<div class="face front"><div class="lbl">${t('player')} ${seat}</div><div class="word">${esc(c.word)}</div><div class="cat">${esc(c.category)}</div></div>`;
+    ? `<div class="face front imp"><div class="lbl">${t('player')} ${seat}</div><div class="tag">${t('youImp')}</div><div class="box"><div class="lbl">${t('clue')}</div><div class="word" data-fit>${esc(c.hint)}</div></div><div class="cat">${esc(c.category)}</div></div>`
+    : `<div class="face front"><div class="lbl">${t('player')} ${seat}</div><div class="word" data-fit>${esc(c.word)}</div><div class="cat">${esc(c.category)}</div></div>`;
   return `<section class="screen">
     ${topBar(true)}
     <div class="stage"><div class="press" style="${gstyle(seat)}" tabindex="0" role="button" aria-label="${t('player')} ${seat}. ${t('hold')}">
@@ -205,8 +205,8 @@ function resultScreen() {
     ${topBar(false)}
     <div class="stage"><div class="res">
       <div class="lbl">${r.imposters.length > 1 ? t('impWere') : t('impWas')}</div>
-      <div class="who${names.length > 1 ? ' two' : ''}">${who}</div>
-      <div class="pair"><div><span>${t('word')}</span><b>${esc(r.word)}</b></div><div><span>${t('clue')}</span><b>${esc(clue)}</b></div></div>
+      <div class="who${names.length > 1 ? ' two' : ''}" data-fit>${who}</div>
+      <div class="pair"><div><span>${t('word')}</span><b data-fit>${esc(r.word)}</b></div><div><span>${t('clue')}</span><b data-fit>${esc(clue)}</b></div></div>
     </div></div>
     <div class="dock"><button class="btn tap" data-act="again">${t('again')}</button><button class="btn ghost tap" data-act="menu">${t('menu')}</button></div>
   </section>`;
@@ -218,9 +218,26 @@ function render() {
   if (S.screen !== 'setup' && !S.round) S.screen = 'setup';
   clearTimeout(UI.rollT);
   app.innerHTML = SCREENS[S.screen]();
+  fit(app);
   if (S.screen === 'reveal') bindCard();
   if (S.screen === 'discuss') roll();
 }
+
+/* Words and clues stay on one line: shrink the font until the text fits. */
+function fit(root) {
+  root.querySelectorAll('[data-fit]').forEach(el => {
+    el.style.fontSize = '';
+    el.classList.remove('wrap');
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    for (let i = 0; i < 40 && el.scrollWidth > el.clientWidth + 1 && size > 12; i++) {
+      size = Math.max(12, Math.min(size - 1, Math.floor(size * el.clientWidth / el.scrollWidth)));
+      el.style.fontSize = size + 'px';
+    }
+    if (el.scrollWidth > el.clientWidth + 1) el.classList.add('wrap');
+  });
+}
+window.addEventListener('resize', () => fit(app));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fit(app));
 
 function go(screen) {
   clearTimeout(UI.rollT); UI.armed = null;

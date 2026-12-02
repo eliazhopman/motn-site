@@ -93,6 +93,11 @@
     return { item, used: kept.concat(item.id) };
   }
 
+  // A clue can be one string or a list to pick from, so the imposter doesn't get the same one every time.
+  function pickOne(x, rand) {
+    return Array.isArray(x) ? x[Math.floor(rand() * x.length)] : x;
+  }
+
   function newRound({ settings, history, used, data, rand = makeRandom() }) {
     const { players, mode, lang } = settings;
     const count = Math.min(settings.imposters, maxImposters(players));
@@ -100,7 +105,8 @@
     if (!pool.length) throw new Error('no-categories');
     const pickedWord = pickWord(pool, used, rand);
     const item = pickedWord.item;
-    const [word, similar, niche] = item.entry[lang] || item.entry.en;
+    const [word, similarList, nicheList] = item.entry[lang] || item.entry.en;
+    const similar = pickOne(similarList, rand), niche = pickOne(nicheList, rand);
     const imposters = pickImposters(players, count, history, rand);
     const starter = pickStarter(players, imposters, rand);
     const number = history.round + 1;
@@ -127,7 +133,7 @@
 
   const api = {
     MODES, MIN_PLAYERS, MAX_PLAYERS, maxImposters, makeRandom, imposterWeight,
-    weightedPick, pickImposters, pickStarter, wordPool, pickWord, newRound, cardFor
+    weightedPick, pickImposters, pickStarter, wordPool, pickWord, pickOne, newRound, cardFor
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.OrdbluffEngine = api;
