@@ -16,7 +16,7 @@ Every player sees the same secret word except the imposter, who is told they're 
 | `index.html` | Layout and styles |
 | `app.js` | The screens (setup → reveal → discuss → result), bottom sheets and spring animations |
 | `game.js` | Game rules, no UI code (picking imposters, words and who starts) |
-| `words.json` | 12 categories × 20 words in Swedish and English |
+| `words.json` | 12 categories × 40 words in Swedish and English |
 
 Run it from any static web server (it loads `words.json` with `fetch`, so opening the file directly won't work):
 
