@@ -10,11 +10,11 @@ const T = {
   sv: {
     players: 'Spelare', player: 'Spelare', categories: 'Kategorier', imposters: 'Imposters',
     hint: 'Impostern får', similar: 'Liknande ord', niche: 'Nischad', exSimilar: ['Batman', 'Superman'], exNiche: ['Batman', 'Clown'],
-    time: 'Tidsgräns', min: '{n} min', start: 'Starta spelet',
-    allCats: 'Alla kategorier', pickOne: 'Välj minst en', loading: 'Laddar …', loadFail: 'Kunde inte ladda orden',
+    time: 'Tidsgräns', min: '{n} min', start: 'Starta spelet', nPlayers: '{n} spelare', xOfY: '{n} av {m}',
+    pickOne: 'Välj minst en', loading: 'Laddar …', loadFail: 'Kunde inte ladda orden',
     pickCats: 'Välj kategorier', all: 'Alla', none: 'Inga', done: 'Klar',
     hold: 'Håll för att visa', youImp: 'Du är impostern', next: 'Nästa spelare', go: 'Starta rundan',
-    starts: 'börjar', reveal: 'Visa impostern', sure: 'Säker? Tryck igen',
+    starts: 'Spelare {n} börjar', reveal: 'Visa impostern', sure: 'Säker? Tryck igen',
     impWas: 'Impostern var', impWere: 'Imposters var', and: 'och', word: 'Ordet', clue: 'Ledtråd',
     again: 'Ny runda', menu: 'Meny', quit: 'Avsluta?',
     rulesTitle: 'Så spelar ni', rules: ['Alla får samma hemliga ord, utom impostern.', 'Säg ett ord var som passar ordet.', 'Rösta på vem ni tror är impostern.', 'Åker impostern fast får hen gissa ordet.'],
@@ -23,11 +23,11 @@ const T = {
   en: {
     players: 'Players', player: 'Player', categories: 'Categories', imposters: 'Imposters',
     hint: 'Imposter gets', similar: 'Similar word', niche: 'Niche', exSimilar: ['Batman', 'Superman'], exNiche: ['Batman', 'Clown'],
-    time: 'Time limit', min: '{n} min', start: 'Start game',
-    allCats: 'All categories', pickOne: 'Pick at least one', loading: 'Loading …', loadFail: 'Couldn’t load the words',
+    time: 'Time limit', min: '{n} min', start: 'Start game', nPlayers: '{n} players', xOfY: '{n} of {m}',
+    pickOne: 'Pick at least one', loading: 'Loading …', loadFail: 'Couldn’t load the words',
     pickCats: 'Pick categories', all: 'All', none: 'None', done: 'Done',
     hold: 'Hold to reveal', youImp: 'You’re the imposter', next: 'Next player', go: 'Start the round',
-    starts: 'starts', reveal: 'Reveal the imposter', sure: 'Sure? Tap again',
+    starts: 'Player {n} starts', reveal: 'Reveal the imposter', sure: 'Sure? Tap again',
     impWas: 'The imposter was', impWere: 'The imposters were', and: 'and', word: 'Word', clue: 'Clue',
     again: 'New round', menu: 'Menu', quit: 'Quit?',
     rulesTitle: 'How to play', rules: ['Everyone gets the same secret word, except the imposter.', 'Say one word each that fits it.', 'Vote for who you think the imposter is.', 'If caught, the imposter gets one guess at the word.'],
@@ -35,16 +35,14 @@ const T = {
   }
 };
 
-// Apple system colours, one pair per seat.
-const GRADS = [['#ff375f', '#ff9f0a'], ['#0a84ff', '#64d2ff'], ['#30d158', '#63e6be'], ['#ffd60a', '#ff9f0a'], ['#bf5af2', '#ff375f'], ['#64d2ff', '#5e5ce6'], ['#ff9f0a', '#ff375f'], ['#63e6be', '#0a84ff']];
-const gstyle = seat => { const g = GRADS[(seat - 1) % GRADS.length]; return `--a:${g[0]};--b:${g[1]}`; };
+// A numbered evidence marker, and the height labels of the line-up wall.
+const marker = (n, cls = '', h = 0, id = '') => `<span class="mk${cls ? ' ' + cls : ''}"${h ? ` style="--h:${h}px"` : ''}${id ? ` id="${id}"` : ''}>${n}</span>`;
+// Marker height that fits n markers on one row of `avail` px (10px gaps), between lo and hi.
+const markerSize = (n, avail, hi, lo = 26) => Math.max(lo, Math.min(hi, Math.floor((avail - (n - 1) * 10) / n / 0.86)));
+const appWidth = () => { const cs = getComputedStyle(app); return app.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); };
+const ticks = () => `<span class="ticks" aria-hidden="true">${[190, 180, 170, 160, 150].map((v, i) => `<span style="top:${i * 20}%">${v}</span>`).join('')}</span>`;
 
 const I = {
-  players: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17.5 14.6c2.1.2 3.6 1.7 4 4.2"/></svg>',
-  grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>',
-  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4"/></svg>',
-  bulb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>',
-  timer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6.5 20 5"/></svg>',
   help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M9 9.2a3 3 0 1 1 4.2 2.8c-.8.4-1.2 1-1.2 1.8v.6"/><circle cx="12" cy="18.2" r=".7" fill="currentColor"/></svg>',
   sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
@@ -111,71 +109,64 @@ function topBar(withQuit) {
   const quit = !withQuit ? '<span></span>'
     : UI.armed === 'quit' ? `<button class="icon armed tap" data-act="quit">${t('quit')}</button>`
     : `<button class="icon tap" data-act="quit" aria-label="${t('quit')}">${I.x}</button>`;
-  return `<header class="top"><span></span><div class="logo sm">Ordbluff</div>${quit}</header>`;
+  return `<header class="top"><span></span><div class="logo sm" data-fit="130">Ordbluff</div>${quit}</header>`;
 }
 
 function setupScreen() {
   const st = S.settings, n = st.players, maxImp = E.maxImposters(n);
-  const shown = Math.min(n, 5);
-  let pchips = '';
-  for (let s = 1; s <= shown; s++) pchips += `<span class="chip" style="${gstyle(s)}"><i></i>${t('player')} ${s}</span>`;
-  if (n > shown) pchips += `<span class="chip plain">+${n - shown}</span>`;
   const chosen = st.categories || [];
-  let cchips;
-  if (!DATA) cchips = `<span class="chip plain">${t(S.loadError ? 'loadFail' : 'loading')}</span>`;
-  else if (!chosen.length) cchips = `<span class="chip plain warn">${t('pickOne')}</span>`;
-  else if (chosen.length === DATA.categories.length) cchips = `<span class="chip plain">${t('allCats')}</span>`;
-  else {
-    const picked = DATA.categories.filter(c => chosen.includes(c.id));
-    cchips = picked.slice(0, 3).map(c => `<span class="chip plain">${esc(c.icon)} ${esc(catName(c))}</span>`).join('')
-      + (picked.length > 3 ? `<span class="chip plain">+${picked.length - 3}</span>` : '');
-  }
+  let catVal, warn = false;
+  if (!DATA) catVal = t(S.loadError ? 'loadFail' : 'loading');
+  else if (!chosen.length) { catVal = t('pickOne'); warn = true; }
+  else if (chosen.length === DATA.categories.length) catVal = t('all');
+  else catVal = t('xOfY', { n: chosen.length, m: DATA.categories.length });
+  const h = markerSize(n, appWidth() - 56, 46);
+  let lineup = '';
+  for (let s = 1; s <= n; s++) lineup += marker(s, '', h);
   const ex = st.mode === 'niche' ? L().exNiche : L().exSimilar;
   return `<section class="screen">
     <header class="top">
       <button class="icon tap" data-act="sheet" data-v="rules" aria-label="${t('help')}">${I.help}</button>
-      <div class="logo">Ordbluff</div>
+      <div class="logo" data-fit="140">Ordbluff</div>
       <button class="icon tap" data-act="sheet" data-v="settings" aria-label="${t('settings')}">${I.sliders}</button>
     </header>
-    <button class="glass card tap" data-act="sheet" data-v="players">
-      <div class="head">${I.players}<span>${t('players')}</span>${I.chev}</div>
-      <div class="chips">${pchips}</div>
+    <button class="band chart tap" data-act="sheet" data-v="players">
+      ${ticks()}
+      <span class="band-top">${t('nPlayers', { n })}${I.chev}</span>
+      <span class="lineup">${lineup}</span>
     </button>
-    <button class="glass card tap" data-act="sheet" data-v="categories">
-      <div class="head">${I.grid}<span>${t('categories')}</span>${I.chev}</div>
-      <div class="chips">${cchips}</div>
-    </button>
-    <div class="glass card">
-      <div class="head">${I.eye}<span>${t('imposters')}</span></div>
-      <div class="seg">${[1, 2].map(k => `<button data-act="imps" data-v="${k}" aria-pressed="${Math.min(st.imposters, maxImp) === k}" ${k > maxImp ? 'disabled' : ''}>${k}</button>`).join('')}</div>
+    <div class="panel">
+      <button class="prow" data-act="sheet" data-v="categories"><span class="lab">${t('categories')}<span class="val${warn ? ' warn' : ''}">${esc(catVal)}</span>${I.chev}</span></button>
+      <div class="prow inline"><span class="lab">${t('imposters')}</span>
+        <div class="seg">${[1, 2].map(k => `<button data-act="imps" data-v="${k}" aria-pressed="${Math.min(st.imposters, maxImp) === k}" ${k > maxImp ? 'disabled' : ''}>${k}</button>`).join('')}</div>
+      </div>
+      <div class="prow"><span class="lab">${t('hint')}</span>
+        <div class="seg">${E.MODES.map(m => `<button data-act="mode" data-v="${m}" aria-pressed="${st.mode === m}">${t(m)}</button>`).join('')}</div>
+        <p class="ex">${esc(ex[0])} → <b>${esc(ex[1])}</b></p>
+      </div>
+      <div class="prow"><span class="lab">${t('time')}<button class="switch" role="switch" aria-checked="${st.timer > 0}" aria-label="${t('time')}" data-act="timer-toggle"></button></span>
+        ${st.timer ? `<div class="seg">${[1, 2, 3, 5].map(m => `<button data-act="tmin" data-v="${m}" aria-pressed="${st.timer === m}">${t('min', { n: m })}</button>`).join('')}</div>` : ''}
+      </div>
     </div>
-    <div class="glass card">
-      <div class="head">${I.bulb}<span>${t('hint')}</span></div>
-      <div class="seg">${E.MODES.map(m => `<button data-act="mode" data-v="${m}" aria-pressed="${st.mode === m}">${t(m)}</button>`).join('')}</div>
-      <p class="ex">${esc(ex[0])} → <b>${esc(ex[1])}</b></p>
-    </div>
-    <div class="glass card">
-      <div class="head">${I.timer}<span>${t('time')}</span><button class="switch" role="switch" aria-checked="${st.timer > 0}" aria-label="${t('time')}" data-act="timer-toggle"></button></div>
-      ${st.timer ? `<div class="seg">${[1, 2, 3, 5].map(m => `<button data-act="tmin" data-v="${m}" aria-pressed="${st.timer === m}">${t('min', { n: m })}</button>`).join('')}</div>` : ''}
-    </div>
-    <div class="dock"><button class="btn tap" data-act="start" ${DATA && chosen.length ? '' : 'disabled'}>${I.play}${t('start')}</button></div>
+    <div class="dock"><button class="btn tap" data-act="start" ${DATA && chosen.length ? '' : 'disabled'}>${t('start')}</button></div>
   </section>`;
 }
 
 function revealScreen() {
   const r = S.round, seat = S.seat, c = E.cardFor(r, seat);
+  const band = `<div class="tagband"><span>${t('player')} ${seat}</span><span>${esc(c.category)}</span></div>`;
   const front = c.kind === 'imposter'
-    ? `<div class="face front imp"><div class="lbl">${t('player')} ${seat}</div><div class="tag">${t('youImp')}</div><div class="box"><div class="lbl">${t('clue')}</div><div class="word" data-fit>${esc(c.hint)}</div></div><div class="cat">${esc(c.category)}</div></div>`
-    : `<div class="face front"><div class="lbl">${t('player')} ${seat}</div><div class="word" data-fit>${esc(c.word)}</div><div class="cat">${esc(c.category)}</div></div>`;
+    ? `<div class="face front imp">${band}<div class="mid"><div class="tag">${t('youImp')}</div><div class="box"><span>${t('clue')}</span><div class="word" data-fit="110">${esc(c.hint)}</div></div></div></div>`
+    : `<div class="face front">${band}<div class="mid"><div class="word" data-fit="125">${esc(c.word)}</div></div></div>`;
   return `<section class="screen">
     ${topBar(true)}
-    <div class="stage"><div class="press" style="${gstyle(seat)}" tabindex="0" role="button" aria-label="${t('player')} ${seat}. ${t('hold')}">
+    <div class="stage"><div class="press" tabindex="0" role="button" aria-label="${t('player')} ${seat}. ${t('hold')}">
       <div class="card3d${RM.matches ? ' rm' : ''}">
-        <div class="face cover"><div class="lbl">${t('player')}</div><div class="pn">${seat}</div>${I.fp}<div class="hold">${t('hold')}</div></div>
+        <div class="face cover chart">${ticks()}<div class="who">${t('player')} ${seat}</div>${marker(seat)}<div class="hold">${I.fp}<span>${t('hold')}</span></div></div>
         ${front}
       </div>
     </div></div>
-    <div class="dock"><button class="btn light tap" data-act="next" ${S.seen ? '' : 'disabled'}>${seat === r.players ? t('go') : t('next')}</button></div>
+    <div class="dock"><button class="btn ink tap" data-act="next" ${S.seen ? '' : 'disabled'}>${seat === r.players ? t('go') : t('next')}</button></div>
   </section>`;
 }
 
@@ -183,16 +174,13 @@ const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.flo
 
 function discussScreen() {
   const r = S.round, tm = S.timer;
-  const timer = tm ? `<button class="glass timer tap ${tm.left <= 0 ? 'done' : ''}" id="timer" data-act="timer"><span id="ticon">${tm.running ? I.pause : I.play}</span><span id="tleft">${fmt(tm.left)}</span></button>` : '';
-  return `<section class="screen">
+  const timer = tm ? `<button class="timer tap ${tm.left <= 0 ? 'done' : ''}" id="timer" data-act="timer"><span id="ticon">${tm.running ? I.pause : I.play}</span><span id="tleft">${fmt(tm.left)}</span></button>` : '';
+  return `<section class="screen" id="discuss">
     ${topBar(true)}
-    <div class="stage"><div class="glass big" id="bigcard">
-      <div class="lbl">${t('player')}</div>
-      <div class="dot" id="dot" style="${gstyle(r.starter)}">${r.starter}</div>
-      <div class="starts">${t('starts')}</div>
-    </div></div>
+    <div class="stage"><div class="wall chart">${ticks()}${marker(r.starter, '', 0, 'dot')}</div></div>
+    <h1 class="say">${t('starts', { n: r.starter })}</h1>
     ${timer}
-    <div class="dock"><button class="btn tap" data-act="reveal">${UI.armed === 'reveal' ? t('sure') : t('reveal')}</button></div>
+    <div class="dock"><button class="btn alarm tap" data-act="reveal">${UI.armed === 'reveal' ? t('sure') : t('reveal')}</button></div>
   </section>`;
 }
 
@@ -201,14 +189,15 @@ function resultScreen() {
   const names = r.imposters.map(s => `${t('player')} ${s}`);
   const who = names.length > 1 ? names.slice(0, -1).join(', ') + ' ' + t('and') + ' ' + names[names.length - 1] : names[0];
   const clue = r.mode === 'niche' ? r.niche : r.similar;
+  const h = markerSize(r.players, (appWidth() - 52) * 0.9, 64);
+  let row = '';
+  for (let s = 1; s <= r.players; s++) row += marker(s, r.imposters.includes(s) ? 'imp' : '', h);
   return `<section class="screen">
     ${topBar(false)}
-    <div class="stage"><div class="res">
-      <div class="lbl">${r.imposters.length > 1 ? t('impWere') : t('impWas')}</div>
-      <div class="who${names.length > 1 ? ' two' : ''}" data-fit>${who}</div>
-      <div class="pair"><div><span>${t('word')}</span><b data-fit>${esc(r.word)}</b></div><div><span>${t('clue')}</span><b data-fit>${esc(clue)}</b></div></div>
-    </div></div>
-    <div class="dock"><button class="btn tap" data-act="again">${t('again')}</button><button class="btn ghost tap" data-act="menu">${t('menu')}</button></div>
+    <div class="lineup-res chart">${ticks()}${row}</div>
+    <div class="verdict"><p>${r.imposters.length > 1 ? t('impWere') : t('impWas')}</p><h1 data-fit="115">${who}</h1></div>
+    <div class="tags"><div><span>${t('word')}</span><b data-fit="105">${esc(r.word)}</b></div><div><span>${t('clue')}</span><b data-fit="105">${esc(clue)}</b></div></div>
+    <div class="dock"><button class="btn tap" data-act="again">${t('again')}</button><button class="btn plain tap" data-act="menu">${t('menu')}</button></div>
   </section>`;
 }
 
@@ -223,11 +212,15 @@ function render() {
   if (S.screen === 'discuss') roll();
 }
 
-/* Words and clues stay on one line: shrink the font until the text fits. */
+/* Words and clues stay on one line. Anybody has a width axis, so long words
+   first get narrower letters, and only then a smaller size. Short words stay wide. */
 function fit(root) {
   root.querySelectorAll('[data-fit]').forEach(el => {
     el.style.fontSize = '';
     el.classList.remove('wrap');
+    let w = Number(el.dataset.fit) || 0;
+    el.style.fontStretch = w ? w + '%' : '';
+    while (w > 70 && el.scrollWidth > el.clientWidth + 1) { w -= 10; el.style.fontStretch = w + '%'; }
     let size = parseFloat(getComputedStyle(el).fontSize);
     for (let i = 0; i < 40 && el.scrollWidth > el.clientWidth + 1 && size > 12; i++) {
       size = Math.max(12, Math.min(size - 1, Math.floor(size * el.clientWidth / el.scrollWidth)));
@@ -302,7 +295,7 @@ function roll() {
   if (S.spun === r.number) return;
   S.spun = r.number; save();
   if (RM.matches) return;
-  const box = document.getElementById('bigcard'), dot = document.getElementById('dot');
+  const box = document.getElementById('discuss'), dot = document.getElementById('dot');
   const n = r.players, delays = [50, 50, 55, 60, 70, 80, 95, 115, 140, 175, 220, 280];
   let seat = (((r.starter - 1 - (delays.length + 1)) % n) + n) % n + 1;
   let i = 0;
@@ -310,9 +303,8 @@ function roll() {
   const step = () => {
     seat = seat % n + 1;
     dot.textContent = seat;
-    dot.setAttribute('style', gstyle(seat));
     if (i < delays.length) UI.rollT = setTimeout(step, delays[i++]);
-    else { box.classList.remove('rolling'); dot.classList.add('land'); }
+    else box.classList.remove('rolling');
   };
   step();
 }
@@ -339,7 +331,7 @@ const SHEETS = {
   players() {
     const n = S.settings.players;
     let seats = '';
-    for (let s = 1; s <= n; s++) seats += `<span style="${gstyle(s)}">${s}</span>`;
+    for (let s = 1; s <= n; s++) seats += marker(s, '', 40);
     return {
       title: t('players'),
       body: `<div class="step"><button class="tap" data-act="players" data-v="-1" aria-label="−1" ${n <= E.MIN_PLAYERS ? 'disabled' : ''}>−</button><div class="num" id="num">${n}</div><button class="tap" data-act="players" data-v="1" aria-label="+1" ${n >= E.MAX_PLAYERS ? 'disabled' : ''}>+</button></div><div class="seats">${seats}</div>`
@@ -352,14 +344,14 @@ const SHEETS = {
     return {
       title: t('pickCats'),
       action: `<button class="link" data-act="allcats">${allOn ? t('none') : t('all')}</button>`,
-      body: DATA.categories.map(c => `<button class="row tap" data-act="cat" data-v="${esc(c.id)}" aria-pressed="${chosen.includes(c.id)}"><span class="em">${esc(c.icon)}</span>${esc(catName(c))}<span class="ck">${I.check}</span></button>`).join('')
+      body: DATA.categories.map(c => `<button class="crow tap" data-act="cat" data-v="${esc(c.id)}" aria-pressed="${chosen.includes(c.id)}"><span class="em">${esc(c.icon)}</span>${esc(catName(c))}<span class="ck">${I.check}</span></button>`).join('')
     };
   },
   rules() {
     return { title: t('rulesTitle'), body: `<ol class="rules">${L().rules.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` };
   },
   settings() {
-    return { title: t('settings'), body: `<div class="head">${t('language')}</div><div class="seg">${['sv', 'en'].map(l => `<button data-act="lang" data-v="${l}" aria-pressed="${S.settings.lang === l}">${l === 'sv' ? 'Svenska' : 'English'}</button>`).join('')}</div><div style="height:8px"></div>` };
+    return { title: t('settings'), body: `<div class="sub">${t('language')}</div><div class="seg">${['sv', 'en'].map(l => `<button data-act="lang" data-v="${l}" aria-pressed="${S.settings.lang === l}">${l === 'sv' ? 'Svenska' : 'English'}</button>`).join('')}</div><div style="height:8px"></div>` };
   }
 };
 
@@ -385,7 +377,7 @@ function openSheet(name, trigger) {
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-labelledby', 'sheet-title');
   el.tabIndex = -1;
-  el.innerHTML = `<div class="grab"></div><header></header><div class="body"></div><footer><button class="btn light tap" data-act="close-sheet">${t('done')}</button></footer>`;
+  el.innerHTML = `<div class="grab"></div><header></header><div class="body"></div><footer><button class="btn ink tap" data-act="close-sheet">${t('done')}</button></footer>`;
   document.body.append(scrim, el);
   const s = UI.sheet = { name, el, scrim, trigger, h: 0, sp: null };
   paintSheet();
